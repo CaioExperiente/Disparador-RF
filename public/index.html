@@ -1,0 +1,437 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Disparo WhatsApp</title>
+<link rel="icon" href="raposa.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--r:#e11d2a;--r2:#8f0c16;--bg:#08080a;--bd:#5c0f17;--tx:#f2f2f2;--mu:#a3a3a3}
+*{box-sizing:border-box}
+body{margin:0;display:flex;min-height:100vh;font-family:"Segoe UI",system-ui,sans-serif;color:var(--tx);
+ background:linear-gradient(115deg,transparent 0 70%,#e11d2a30 70.2%,transparent 70.7%),radial-gradient(700px 420px at 100% 0,#7a0a1466,transparent),radial-gradient(500px 500px at 0 100%,#7a0a1455,transparent),var(--bg)}
+aside{width:270px;flex:none;padding:22px 18px;border-right:1px solid #2a0b10;display:flex;flex-direction:column;align-items:center;gap:14px;position:sticky;top:0;height:100vh}
+.fox{width:120px;height:auto;filter:brightness(1.35) saturate(1.2) drop-shadow(0 0 12px #e11d2a99)}
+.wm{font-style:italic;font-weight:900;font-size:30px;line-height:.95;text-align:center;letter-spacing:1px}
+.wm span{display:block;-webkit-background-clip:text;background-clip:text;color:transparent}
+.wm .a{background-image:linear-gradient(#fff,#8a8a8a)}.wm .b{background-image:linear-gradient(#ff4b4b,#a30f1b)}
+.tag{font-size:10px;letter-spacing:2px;color:#ddd;text-align:center}
+nav{width:100%;display:flex;flex-direction:column;gap:6px;margin-top:14px}
+nav button{display:flex;align-items:center;gap:12px;padding:13px 16px;border:0;border-radius:12px;background:transparent;color:#ddd;font:inherit;font-size:16px;cursor:pointer;text-align:left}
+nav button.on{background:linear-gradient(90deg,var(--r),#7d0b14);color:#fff}
+.promo{margin-top:auto;border:1px solid #2a0b10;border-radius:14px;padding:16px;font-size:14px;background:#0d0709}.promo b{color:#ff3b3b}
+main{flex:1;min-width:0;padding:28px 30px;max-width:1100px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:40px;font-weight:800}h1 em{font-style:normal;color:var(--r)}header p{margin:4px 0 0;color:var(--mu)}
+.badge{display:flex;align-items:center;gap:8px;padding:11px 16px;border:1px solid var(--bd);border-radius:12px;background:#0d0709;white-space:nowrap}
+.badge i{width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px #22c55e}.badge.wait i{background:#f59e0b;box-shadow:0 0 10px #f59e0b}.badge.off i{background:var(--r);box-shadow:0 0 10px var(--r)}
+.view{display:none}.view.on{display:block}
+.card{background:linear-gradient(160deg,#1a0b0e,#0c0709);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 0 22px #e11d2a1f}
+.card h3{margin:0 0 2px;font-size:19px}.card small,.mu{color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.st{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--bd);border-radius:14px;background:#120a0c}
+.st .ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#ff4b4b,#8f0c16);font-size:20px;flex:none}
+.st small{display:block}.st b{font-size:28px;line-height:1}
+textarea,input,select{width:100%;background:#0b0b0d;color:var(--tx);border:1px solid #2c1014;border-radius:10px;padding:10px 12px;font:inherit}
+input[type=checkbox]{width:auto;accent-color:var(--r)}input:focus,textarea:focus,select:focus{outline:0;border-color:var(--r)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:120px}.row>.fit{flex:none}
+.btn{padding:12px 22px;border:0;border-radius:12px;color:#fff;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(#ff3b3b,#a30f1b);box-shadow:0 4px 18px #e11d2a55}
+.btn.sec{background:#150b0d;border:1px solid #7d0b14;box-shadow:none;font-weight:600}
+.view label{display:block;color:var(--mu);font-size:14px;margin-bottom:4px}label.ck{display:flex;gap:8px;align-items:center;color:var(--tx);margin:8px 0}
+.qrbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.qrbox img{width:260px;max-width:100%;background:#fff;padding:10px;border-radius:12px}
+.err{color:#ff7b7b;font-size:13px}.menu{display:none;position:absolute;right:0;top:44px;z-index:5;background:#120a0c;border:1px solid var(--bd);border-radius:12px;padding:6px;width:260px}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);padding:10px;border-radius:8px;font:inherit;cursor:pointer}.menu button:hover{background:#2a0b10}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid #2a1014;text-align:left}th{color:var(--mu);font-weight:600}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}.bar span{width:50px;color:var(--mu)}.bar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#a30f1b,#ff3b3b)}
+.inbox{display:grid;grid-template-columns:minmax(220px,32%) 1fr;gap:12px;min-height:620px}
+.chatlist,.chatwindow{border:1px solid var(--bd);border-radius:14px;background:#10090b;overflow:hidden;min-width:0}
+.chatlist{max-height:680px;overflow:auto}.chatitem{display:block;width:100%;text-align:left;padding:13px;border:0;border-bottom:1px solid #2a1014;background:transparent;color:var(--tx);cursor:pointer}.chatitem.active,.chatitem:hover{background:#351016}.chatitem strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chatitem small{display:block;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.chatitem .unread{float:right;background:var(--r);border-radius:20px;padding:2px 7px;font-size:11px}
+.chathead{padding:14px;border-bottom:1px solid #2a1014;font-weight:700}.messages{height:490px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:9px;background:radial-gradient(500px 250px at 100% 0,#7a0a1422,transparent),#09090b}.bubble{max-width:78%;padding:10px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.bubble.in{align-self:flex-start;background:#211316;border:1px solid #3a1a20}.bubble.out{align-self:flex-end;background:#6f111b;border:1px solid #a51c29}.bubble time{display:block;color:#ddd9;font-size:10px;text-align:right;margin-top:5px}.composer{display:flex;gap:8px;padding:12px;border-top:1px solid #2a1014}.composer textarea{resize:vertical;min-height:44px;max-height:120px}.composer button{flex:none}.emptychat{padding:25px;color:var(--mu);text-align:center}
+@media(max-width:860px){.inbox{grid-template-columns:1fr}.chatlist{max-height:260px}.messages{height:420px}body{flex-direction:column}aside{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;justify-content:center}.promo{display:none}nav{flex-direction:row;flex-wrap:wrap;margin:0}main{padding:16px}h1{font-size:30px}}
+</style>
+<style id="perfis-css">
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:16px}
+.pf-card{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border:1px solid var(--bd);border-radius:14px;background:linear-gradient(160deg,#1a0b0e,#0c0709);color:var(--tx);font:inherit;cursor:pointer;box-shadow:0 0 22px #e11d2a1f;min-width:0}
+.pf-card:hover,.pf-card.sel{border-color:var(--r)}
+.pf-av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#ff4b4b,#8f0c16);font-weight:800;font-size:20px;flex:none}
+.pf-info{min-width:0;flex:1}.pf-info b,.pf-info small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;padding:3px 9px;border-radius:20px;border:1px solid var(--bd);background:#0d0709;white-space:nowrap}
+.pf-pill i{width:8px;height:8px;border-radius:50%;background:var(--r)}
+.pf-pill.ok i{background:#22c55e;box-shadow:0 0 8px #22c55e}.pf-pill.wait i{background:#f59e0b;box-shadow:0 0 8px #f59e0b}.pf-pill.off i{background:#8a8a8a}
+.pf-add{justify-content:center;border-style:dashed;color:var(--mu)}
+.pf-code{font:800 38px/1 ui-monospace,Consolas,monospace;letter-spacing:6px;padding:16px 20px;border:2px dashed var(--r);border-radius:14px;background:#0b0b0d;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.pf-opts{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.pf-opt{flex:1;min-width:180px;display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #2c1014;border-radius:12px;cursor:pointer;background:#0b0b0d;color:var(--tx);margin:0!important}
+.pf-opt:has(input:checked){border-color:var(--r);background:#1a0b0e}
+.pf-opt input{margin-top:3px;width:auto;accent-color:var(--r)}.pf-opt b{display:block}.pf-opt small{color:var(--mu)}
+</style>
+<script src="/licenca.js"></script>
+</head><body>
+<aside>
+<img class="fox" src="raposa.png" alt="Logo">
+<div class="wm"><span class="a">DISPARO</span><span class="b">WHATSAPP</span></div><div class="tag">CONECTE • ENVIE • VENDA MAIS</div>
+<nav><button class="on" data-v="inicio" onclick="ver('inicio')">🏠 Início</button><button data-v="conversas" onclick="ver('conversas')">💬 Conversas</button><button data-v="perfis" onclick="ver('perfis')">📱 Perfis</button><button data-v="stats" onclick="ver('stats')">📊 Estatísticas</button><button data-v="config" onclick="ver('config')">⚙️ Configurações</button><button data-v="sobre" onclick="ver('sobre')">ℹ️ Sobre</button></nav>
+<div class="promo">⚡ Potencialize seus resultados com disparos <b>rápidos e eficientes!</b></div>
+</aside>
+<main>
+<header><div><h1>Disparo <em>WhatsApp</em></h1><p>Envie mensagens em massa de forma simples e poderosa.</p></div><div class="badge wait" id="on"><i></i><span id="ont">Conectando…</span></div></header>
+
+<section class="view on" id="v-inicio">
+<div class="card" id="cardqr" style="display:none"><h3>Conectar WhatsApp</h3><small>Leia o QR Code com o celular do chip</small>
+<div class="qrbox" style="margin-top:12px"><img id="qrimg" alt="QR Code" style="display:none"><div><div id="qrmsg"></div><div class="err" id="qrerr"></div></div></div></div>
+
+<div class="card" id="cardcel" style="display:none"><h3>Modo celular</h3><small>Abra este endereço no celular, na mesma rede Wi-Fi do computador</small>
+<div class="qrbox" style="margin-top:12px"><img id="celqr" alt="QR do celular" style="width:170px"><b id="celurl"></b></div></div>
+
+<div class="card"><div class="row" style="align-items:flex-start;position:relative"><div><h3>✏️ Script</h3><small>Use {nome}, {cnpj} e {data} para personalizar sua mensagem</small></div>
+<div class="fit"><button class="btn sec" onclick="$('mod').style.display=$('mod').style.display==='block'?'none':'block'">🪄 Modelos</button>
+<div class="menu" id="mod"><button onclick="modelo(0)">Reativação de cliente</button><button onclick="modelo(1)">Promoção da semana</button><button onclick="modelo(2)">Pesquisa de satisfação</button></div></div></div>
+<textarea id="script" rows="4" style="margin-top:10px"></textarea><p class="mu" id="prev"></p>
+<div class="row"><div><label>Limite/Dia</label><input id="limite" type="number"></div><div><label>Intervalo mínimo (s)</label><input id="min" type="number"></div><div><label>Intervalo máximo (s)</label><input id="max" type="number"></div><div class="fit"><button class="btn" onclick="salvar()">▶ Salvar</button></div></div></div>
+
+<div class="card"><h3>☁ Importar Planilha</h3><small>Excel (.xlsx) ou CSV</small>
+<p><input type="file" id="arq" accept=".xlsx,.xls,.csv"></p>
+<div id="map" style="display:none">
+<label class="ck"><input type="checkbox" id="semcab" onchange="montar()"> Minha planilha não tem cabeçalho (a primeira linha já é um cliente)</label>
+<div class="row"><div><label>Nome</label><select id="cnome" onchange="prevMap()"></select></div><div><label>Telefone</label><select id="ctel" onchange="prevMap()"></select></div><div><label>CNPJ (opcional)</label><select id="ccnpj" onchange="prevMap()"></select></div><div><label>DDD (só se estiver em outra coluna)</label><select id="cddd" onchange="prevMap()"></select></div></div>
+<label class="ck"><input type="checkbox" id="so9" checked> Importar só celulares (ignora telefone fixo)</label>
+<p id="pv" class="mu"></p><button class="btn" onclick="importar()">☁ Importar</button></div></div>
+
+<div class="card"><h3>Adicionar contatos</h3><small>Um por linha: nome;telefone;cnpj (CNPJ opcional)</small>
+<textarea id="lista" rows="3" style="margin:10px 0"></textarea><button class="btn" onclick="add()">Adicionar</button></div>
+
+<div class="card" id="ctl"><h3>🔄 Rodízio automático de chips</h3><small>Uma única fila é distribuída em sequência entre todos os WhatsApps conectados. Se um chip perder temporariamente a conexão antes do próximo envio, outro chip conectado poderá assumir. Falhas de autenticação, logout ou possível restrição pausam o disparo para verificação.</small><div class="row" style="align-items:center;margin-top:12px"><button class="btn fit" onclick="api('iniciar')">▶ Iniciar envio</button><button class="btn sec fit" onclick="api('parar')">■ Parar</button><span id="run" class="mu"></span></div></div>
+
+<div class="card"><input id="busca" placeholder="🔎 Buscar por nome, telefone ou CNPJ" oninput="tick()"></div>
+<div class="card"><div class="row" style="align-items:center"><div><h3>Fila de envio</h3><small id="nfila"></small></div><div class="fit"><button class="btn sec" onclick="limpar('fila')">Limpar fila</button></div></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Nome<th>Telefone<th>CNPJ</tr></thead><tbody id="tbf"></tbody></table></div></div>
+<div class="card"><div class="row" style="align-items:center"><div><h3>Histórico de disparos</h3><small id="nhist"></small></div><div class="fit"><button class="btn sec" onclick="api('reenfileirar').then(tick)">Tentar de novo os erros</button> <button class="btn sec" onclick="limpar('historico')">Limpar histórico</button></div></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Nome<th>Telefone<th>CNPJ<th>Resultado<th>Chip responsável<th>Quando</tr></thead><tbody id="tbh"></tbody></table></div></div>
+</section>
+
+<section class="view" id="v-conversas">
+<div class="card"><div class="row" style="align-items:center"><div><h3>💬 WhatsApp no computador</h3><small>Conversas da mesma conta conectada pelo QR Code do sistema.</small></div><div class="fit"><button class="btn sec" onclick="carregarConversas()">↻ Atualizar</button></div></div><p class="mu" id="chatstatus" style="margin-bottom:0">Carregando conversas…</p></div>
+<div class="inbox"><div class="chatlist" id="chatlist"><div class="emptychat">Carregando…</div></div><div class="chatwindow"><div class="chathead" id="chathead">Selecione uma conversa</div><div class="messages" id="messages"><div class="emptychat">Suas mensagens aparecerão aqui.</div></div><div class="composer"><textarea id="chattexto" rows="2" placeholder="Digite sua mensagem…" disabled></textarea><button class="btn" id="chatEnviar" onclick="enviarConversa()" disabled>Enviar</button></div></div></div>
+</section>
+
+<section class="view" id="v-perfis">
+<div class="card"><div class="row" style="align-items:center"><div><h3>📱 Perfis</h3><small>Conecte os chips dos consultores. Todos os perfis conectados participam automaticamente do rodízio da fila única de clientes.</small></div><div class="fit"><button class="btn" onclick="pfNovo()">＋ Criar perfil</button></div></div><p class="err" id="pf-aviso" style="margin-bottom:0"></p></div>
+
+<div class="card" id="pf-form" style="display:none"><h3>Novo perfil</h3><small>Preencha os dados do chip que você quer conectar</small>
+<div class="row" style="margin-top:12px"><div><label for="pf-nome">Nome do perfil</label><input id="pf-nome" maxlength="60" placeholder="Ex.: Loja Centro"></div><div><label for="pf-tel">Número do chip (com DDD)</label><input id="pf-tel" inputmode="tel" placeholder="75 99999-9999"></div></div>
+<label style="margin-top:12px">Como você quer conectar?</label>
+<div class="pf-opts">
+<label class="pf-opt"><input type="radio" name="pf-metodo" value="qr" checked><span><b>📷 Gerar QR Code</b><small>Escaneie com o celular do chip</small></span></label>
+<label class="pf-opt"><input type="radio" name="pf-metodo" value="numero"><span><b>🔢 Código pelo número</b><small>Digite um código no WhatsApp do chip</small></span></label>
+</div>
+<p class="err" id="pf-erro"></p>
+<div class="row" style="margin-top:6px"><div class="fit"><button class="btn" id="pf-criar" onclick="pfCriar()">Criar e conectar</button></div><div class="fit"><button class="btn sec" onclick="pfFecharForm()">Cancelar</button></div></div></div>
+
+<div class="pf-grid" id="pf-grid"><div class="mu">Carregando perfis…</div></div>
+
+<div id="pf-det" style="display:none">
+<div class="card"><div class="row" style="align-items:center"><div class="fit"><button class="btn sec" onclick="pfVoltar()">← Perfis</button></div><div><h3 id="pfd-nome"></h3><small id="pfd-sub"></small></div><div class="fit" id="pfd-pill"></div></div>
+<div class="row" style="margin-top:14px">
+<div class="fit" id="pfd-b-qr"><button class="btn" onclick="pfConectar('qr')">📷 Gerar QR Code</button></div>
+<div class="fit" id="pfd-b-num"><button class="btn sec" onclick="pfConectar('numero')">🔢 Conectar por número</button></div>
+<div class="fit" id="pfd-b-off"><button class="btn sec" onclick="pfDesligar()">■ Desligar</button></div>
+<div class="fit"><button class="btn sec" onclick="pfExcluir()">🗑 Excluir perfil</button></div></div></div>
+
+<div class="card" id="pfd-conn" style="display:none"><h3 id="pfd-ctitulo">Conectar chip</h3>
+<div class="qrbox" style="margin-top:12px"><img id="pfd-qr" alt="QR Code do perfil" style="display:none"><div id="pfd-code" class="pf-code" style="display:none"></div><div><div id="pfd-msg"></div><div class="err" id="pfd-err"></div></div></div></div>
+
+<div id="pfd-inbox" style="display:none">
+<div class="card"><div class="row" style="align-items:center"><div><h3>💬 Conversas deste chip</h3><small id="pfd-cs">Carregando conversas…</small></div><div class="fit"><button class="btn sec" onclick="pfConversas()">↻ Atualizar</button></div></div></div>
+<div class="inbox"><div class="chatlist" id="pfd-list"><div class="emptychat">Carregando…</div></div><div class="chatwindow"><div class="chathead" id="pfd-head">Selecione uma conversa</div><div class="messages" id="pfd-msgs"><div class="emptychat">Suas mensagens aparecerão aqui.</div></div><div class="composer"><textarea id="pfd-texto" rows="2" placeholder="Digite sua mensagem…" disabled></textarea><button class="btn" id="pfd-enviar" onclick="pfEnviar()" disabled>Enviar</button></div></div></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-stats"><div class="stats">
+<div class="st"><div class="ic">📅</div><div><small>Hoje</small><b id="s-hoje">0</b></div></div>
+<div class="st"><div class="ic">➤</div><div><small>Pendentes</small><b id="s-pend">0</b></div></div>
+<div class="st"><div class="ic">✉</div><div><small>Enviados</small><b id="s-env">0</b></div></div>
+<div class="st"><div class="ic">✕</div><div><small>Erros</small><b id="s-err">0</b></div></div>
+<div class="st"><div class="ic">✓</div><div><small>Saíram</small><b id="s-sai">0</b></div></div>
+</div>
+
+<div class="card"><h3>Envios nos últimos dias</h3><div id="dias" style="margin-top:12px"></div></div>
+<div class="card"><h3>Resumo</h3><p id="resumo" class="mu"></p></div></section>
+
+<section class="view" id="v-config"><div class="card"><h3>Dicas de uso</h3><p class="mu">Comece devagar: 10 a 20 envios por dia, com intervalo de 20 a 60 segundos, e envie só para quem já conhece a loja. Peça sempre para quem não quiser receber responder SAIR.</p>
+<p class="mu">Seus contatos e o histórico ficam no arquivo <b>dados.db</b> desta pasta. Faça uma cópia dele de vez em quando.</p></div></section>
+
+<section class="view" id="v-sobre"><div class="card"><h3>Disparo WhatsApp</h3><p class="mu">Painel para organizar contatos, mensagens e envios para clientes da loja.</p></div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>\"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[m]));
+async function api(p,body){
+  const post=body||['iniciar','parar','reenfileirar'].includes(p);
+  const r=await fetch('/api/'+p,{method:post?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.erro||('o servidor respondeu '+r.status));
+  return data;
+}
+function ver(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='stats')stats();
+  if(v==='conversas')carregarConversas();
+}
+const MODELOS=['Olá, {nome}! Sentimos sua falta por aqui. Aconteceu algo que possamos melhorar? Estamos à disposição. Se não quiser receber mensagens, responda SAIR.',
+'Olá, {nome}! Preparamos uma condição especial para você esta semana. Quer saber mais? Se não quiser receber mensagens, responda SAIR.',
+'Olá, {nome}! Como foi sua última experiência com a gente? Sua opinião é muito importante. Se não quiser receber mensagens, responda SAIR.'];
+function modelo(i){$('script').value=MODELOS[i];$('mod').style.display='none';prev()}
+let init=false;
+async function tick(){
+  let s;
+  try{s=await api('status')}catch(e){$('on').className='badge off';$('ont').textContent='Servidor desligado';return}
+  const c=s.contagem,web=s.modo==='web',ok=!web||s.chipsConectados>0;
+  $('on').className='badge'+(ok?'':' wait');
+  $('ont').textContent=web?(ok?((s.chipsConectados||0)+' chip(s) conectado(s)'):'Aguardando conexão'):'Sistema Online';
+  $('s-hoje').textContent=s.hoje;$('s-pend').textContent=c.pendente||0;$('s-env').textContent=c.enviado||0;$('s-err').textContent=c.erro||0;$('s-sai').textContent=c.descadastrado||0;
+  $('ctl').style.display=web?'':'none';
+  $('cardqr').style.display=(web&&!ok)?'':'none';
+  $('cardcel').style.display=web?'none':'';
+  if(web&&!ok){
+    const img=s.qr||s.tela;
+    $('qrimg').style.display=img?'':'none';if(img)$('qrimg').src=img;
+    $('qrmsg').textContent=img?'Escaneie com o WhatsApp do celular: Configurações → Aparelhos conectados → Conectar um aparelho.':'Carregando o QR Code… aguarde alguns segundos.';
+    $('qrerr').textContent=img?'':(s.erro||'');
+  }
+  if(!web){$('celurl').textContent=s.celularUrl;if(s.celularQr)$('celqr').src=s.celularQr}
+  $('run').textContent=(s.rodando?'Rodízio ativo · '+(s.chipsConectados||0)+' chip(s) disponível(is)':'Parado')+(web&&s.erro?' — '+s.erro:'');
+  if(!init){init=true;$('script').value=s.script;$('limite').value=s.limite;$('min').value=s.min;$('max').value=s.max;prev()}
+  const L=await api('listas?q='+encodeURIComponent($('busca').value));
+  const quando=v=>v?new Date(v.replace(' ','T')+'Z').toLocaleString('pt-BR'):'';
+  const sit={enviado:'✅ Enviado',erro:'❌ Erro',descadastrado:'🚫 Pediu para sair'};
+  $('nfila').textContent=(c.pendente||0)+' aguardando; mostrando até 200';
+  $('nhist').textContent=((c.enviado||0)+(c.erro||0)+(c.descadastrado||0))+' no total; mostrando os 200 mais recentes';
+  $('tbf').innerHTML=L.fila.map(x=>`<tr><td>${esc(x.nome||'')}<td>${x.telefone}<td>${esc(x.cnpj||'')}</tr>`).join('');
+  $('tbh').innerHTML=L.historico.map(x=>`<tr><td>${esc(x.nome||'')}<td>${x.telefone}<td>${esc(x.cnpj||'')}<td>${sit[x.status]||x.status}${x.erro?' — '+esc(x.erro):''}<td>${esc(x.perfil_envio||'—')}<td>${quando(x.enviado_em)}</tr>`).join('');
+}
+function prev(){$('prev').textContent=$('script').value.replace(/{nome}/g,'Maria').replace(/{cnpj}/g,'12.345.678/0001-90').replace(/{data}/g,new Date().toLocaleDateString('pt-BR'))}
+$('script').oninput=prev;
+async function salvar(){await api('config',{script:$('script').value,limite:$('limite').value,min:$('min').value,max:$('max').value});alert('Salvo')}
+async function add(){const r=await api('contatos',{texto:$('lista').value});alert(r.adicionados+' adicionados');$('lista').value='';tick()}
+async function stats(){
+  const d=await api('estatisticas'),max=Math.max(1,...d.dias.map(x=>x.n));
+  $('dias').innerHTML=d.dias.length?d.dias.map(x=>`<div class="bar"><span>${x.d.slice(8)}/${x.d.slice(5,7)}</span><i style="width:${x.n/max*70}%"></i><b>${x.n}</b></div>`).join(''):'<p class="mu">Ainda não há envios.</p>';
+  const s=await api('status'),c=s.contagem,e=c.enviado||0,r=c.erro||0;
+  $('resumo').textContent=`Enviados: ${e} · Erros: ${r} · Taxa de sucesso: ${e+r?Math.round(e/(e+r)*100):0}% · Pediram para sair: ${c.descadastrado||0}`;
+}
+let linhas=[];
+const ex=(i,ini)=>{for(const r of linhas.slice(ini,ini+15)){if(r[i])return String(r[i]).slice(0,28)}return ''};
+$('arq').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const wb=/\.csv$/i.test(f.name)?XLSX.read(await f.text(),{type:'string'}):XLSX.read(await f.arrayBuffer(),{type:'array'});
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+  const cel=v=>typeof v==='number'?String(Math.round(v)):String(v).trim();
+  linhas=rows.map(r=>r.map(cel)).filter(r=>r.some(x=>x));
+  $('map').style.display='block';montar();
+};
+function montar(){
+  const ini=$('semcab').checked?0:1,cab=ini?(linhas[0]||[]):[];
+  const w=Math.max(0,...linhas.slice(0,20).map(r=>r.length));
+  let o='';
+  for(let i=0;i<w;i++){const e=ex(i,ini);o+=`<option value="${i}">${esc((cab[i]||'Coluna '+(i+1))+(e?' — ex.: '+e:''))}</option>`}
+  $('cnome').innerHTML=o;$('ctel').innerHTML=o;
+  const opc='<option value="-1">(nenhuma)</option>'+o;
+  $('ccnpj').innerHTML=opc;$('cddd').innerHTML=opc;
+  const am=linhas.slice(ini,ini+20),frac=(i,f)=>am.filter(r=>f(String(r[i]||''))).length/(am.length||1);
+  const ehTel=v=>{const d=v.replace(/\D/g,'');return d.length>=10&&d.length<=13&&d.length>=v.replace(/\s/g,'').length-4};
+  const ehTxt=v=>/[A-Za-zÀ-ÿ]{3}/.test(v)&&v.replace(/\D/g,'').length<v.length/2;
+  const ehCnpj=v=>v.replace(/\D/g,'').length===14;
+  let t=0,best=-1;for(let i=0;i<w;i++){const f=frac(i,ehTel);if(f>best){best=f;t=i}}
+  let n=0;for(let i=0;i<w;i++){if(frac(i,ehTxt)>=0.6){n=i;break}}
+  let c=-1;
+  for(let i=0;i<w;i++){if(/cnpj/i.test(String(cab[i]||''))){c=i;break}}
+  if(c<0){let cb=-1;for(let i=0;i<w;i++){const f=frac(i,ehCnpj);if(f>cb){cb=f;c=i}}if(cb<0.5)c=-1}
+  $('ctel').value=t;$('cnome').value=n;$('ccnpj').value=c;$('cddd').value=-1;prevMap();
+}
+const par=r=>{
+  const n=+$('cnome').value,t=+$('ctel').value,d=+$('cddd').value,c=+$('ccnpj').value;
+  const ddd=d>=0?String(r[d]||'').replace(/\D/g,'').replace(/^0+/,''):'';
+  const cnpj=c>=0?formatCnpj(r[c]):'';
+  return [String(r[n]||'').replace(/[;,\t\r\n]+/g,' '),ddd+String(r[t]||'').split(/[\/,;|]/)[0],cnpj];
+};
+function formatCnpj(v){const d=String(v||'').replace(/\D/g,'');return d.length===14?d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):d}
+const cel9=v=>{let d=v.replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);return d.length===11&&d[2]==='9'};
+function prevMap(){
+  const ini=$('semcab').checked?0:1;
+  $('pv').innerHTML=(linhas.length-ini)+' linhas. Prévia (nome → telefone → CNPJ):<br>'+linhas.slice(ini,ini+3).map(r=>{const[a,b,c]=par(r);return esc(a)+' → '+esc(b)+(c?' → '+esc(c):'')}).join('<br>');
+}
+async function importar(){
+  const pv=$('pv');
+  try{
+    const ini=$('semcab').checked?0:1;
+    const txt=linhas.slice(ini).map(r=>par(r).join(';')).filter(l=>{const t=l.split(';')[1];return $('so9').checked?cel9(t):t.replace(/\D/g,'').length>=10});
+    pv.textContent='Importando '+txt.length+' contatos…';
+    let add=0;
+    for(let i=0;i<txt.length;i+=500){add+=(await api('contatos',{texto:txt.slice(i,i+500).join('\n')})).adicionados}
+    pv.textContent='✅ '+add+' contatos importados. Já existiam: '+(txt.length-add)+'. Ignorados (sem telefone válido ou fixo): '+(linhas.length-ini-txt.length)+'.';
+    tick();
+  }catch(e){pv.textContent='❌ Não consegui importar: '+e.message}
+}
+async function limpar(o){
+  const m=o==='fila'?'Apagar TODOS os contatos que ainda estão aguardando envio? Não dá para desfazer.':'Apagar TODO o histórico de disparos? Esses números poderão receber mensagem de novo se forem importados outra vez. Não dá para desfazer.';
+  if(!confirm(m))return;
+  await api('limpar',{o});tick();
+}
+let conversaAtual=null, timerConversas=null;
+const horaMsg=t=>t?new Date(t*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+async function carregarConversas(){
+  const status=$('chatstatus');
+  try{
+    const d=await api('conversas');
+    status.textContent=d.conversas.length+' conversas encontradas. Atualização automática a cada 8 segundos.';
+    const atualId=conversaAtual;
+    $('chatlist').innerHTML=d.conversas.length?d.conversas.map(c=>`<button class="chatitem ${c.id===atualId?'active':''}" data-chatid="${esc(c.id)}" data-chatname="${esc(c.nome)}"><strong>${esc(c.nome)}${c.naoLidas?` <span class="unread">${c.naoLidas}</span>`:''}</strong><small>${esc(c.ultimaMensagem||c.telefone)}</small></button>`).join(''):'<div class="emptychat">Nenhuma conversa encontrada.</div>';
+    document.querySelectorAll('.chatitem').forEach(b=>b.addEventListener('click',()=>abrirConversa(b.dataset.chatid,b.dataset.chatname)));
+    if(conversaAtual) await carregarMensagens();
+  }catch(e){status.textContent=e.message; if(!conversaAtual)$('chatlist').innerHTML='<div class="emptychat">Conecte o WhatsApp pelo QR Code para visualizar as conversas.</div>';}
+}
+async function abrirConversa(chatId,nome){
+  conversaAtual=chatId;$('chathead').textContent=nome;$('chattexto').disabled=false;$('chatEnviar').disabled=false;
+  await carregarMensagens();
+  document.querySelectorAll('.chatitem').forEach(b=>b.classList.toggle('active',b.dataset.chatid===conversaAtual));
+}
+async function carregarMensagens(){
+  if(!conversaAtual)return;
+  try{
+    const d=await api('conversas/mensagens?chatId='+encodeURIComponent(conversaAtual));
+    const el=$('messages'),wasBottom=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+    el.innerHTML=d.mensagens.map(m=>`<div class="bubble ${m.deMim?'out':'in'}">${esc(m.texto)}<time>${horaMsg(m.horario)}</time></div>`).join('')||'<div class="emptychat">Ainda não há mensagens nesta conversa.</div>';
+    if(wasBottom)el.scrollTop=el.scrollHeight;
+  }catch(e){$('messages').innerHTML='<div class="emptychat">'+esc(e.message)+'</div>';}
+}
+async function enviarConversa(){
+  const texto=$('chattexto').value.trim();if(!conversaAtual||!texto)return;
+  $('chatEnviar').disabled=true;
+  try{await api('conversas/enviar',{chatId:conversaAtual,texto});$('chattexto').value='';await carregarMensagens();await carregarConversas();}
+  catch(e){alert(e.message)}finally{$('chatEnviar').disabled=false}
+}
+$('chattexto').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviarConversa()}});
+setInterval(()=>{if(document.getElementById('v-conversas').classList.contains('on'))carregarConversas()},8000);
+tick();setInterval(tick,3000);
+</script>
+<script id="perfis-js">
+// ===== PERFIS (parte acrescentada) — usa as funções $, esc e api do script principal =====
+const PF_EST={parado:['Desligado','off'],iniciando:['Iniciando…','wait'],aguardando_qr:['Aguardando QR Code','wait'],aguardando_codigo:['Aguardando código','wait'],autenticando:['Autenticando…','wait'],reconectando:['Reconectando…','wait'],conectado:['Conectado','ok'],desconectado:['Desconectado','off'],erro:['Erro','off']};
+let pfLista=[],pfSel=null,pfChat=null,pfEstadoAnt='',pfWeb=true,pfBusy=false,pfPrincipalOk=false;
+const pfPill=e=>{const[t,c]=PF_EST[e]||[e,'off'];return `<span class="pf-pill ${c}"><i></i>${t}</span>`};
+const pfFone=t=>{const d=String(t||'').replace(/\D/g,'');const m=d.match(/^55(\d{2})(\d{4,5})(\d{4})$/);return m?`+55 (${m[1]}) ${m[2]}-${m[3]}`:(d?'+'+d:'')};
+const pfNoView=()=>$('v-perfis').classList.contains('on');
+
+// o menu chama ver('perfis'): acrescentamos só o carregamento, sem mexer na função original
+const _verOriginal=ver;
+ver=function(v){_verOriginal(v);if(v==='perfis')carregarPerfis()};
+
+function pfNovo(){$('pf-form').style.display='';$('pf-erro').textContent='';$('pf-nome').focus()}
+function pfFecharForm(){$('pf-form').style.display='none';$('pf-nome').value='';$('pf-tel').value='';$('pf-erro').textContent=''}
+async function pfCriar(){
+  const nome=$('pf-nome').value.trim(),telefone=$('pf-tel').value.trim(),metodo=document.querySelector('input[name="pf-metodo"]:checked').value;
+  $('pf-erro').textContent='';
+  if(!nome){$('pf-erro').textContent='Digite um nome para o perfil.';return}
+  if(telefone.replace(/\D/g,'').length<10){$('pf-erro').textContent='Digite o número com DDD.';return}
+  $('pf-criar').disabled=true;
+  try{
+    const r=await api('perfis',{nome,telefone,metodo});
+    pfFecharForm();await carregarPerfis();pfAbrir(r.id);
+  }catch(e){$('pf-erro').textContent=e.message}
+  finally{$('pf-criar').disabled=false}
+}
+
+async function carregarPerfis(){
+  if(pfBusy)return;pfBusy=true;
+  try{
+    const d=await api('perfis');let s=null;
+    try{s=await api('status')}catch(e){}
+    pfWeb=d.web;pfLista=d.perfis;pfPrincipalOk=!!(s&&s.estado==='conectado');
+    $('pf-aviso').textContent=d.web?'':'Para usar os perfis, inicie o sistema pelo iniciar.bat (modo WhatsApp Web).';
+    const principal=(s&&s.modo==='web')?`<button class="pf-card" onclick="pfPrincipal()"><div class="pf-av">★</div><div class="pf-info"><b>Principal</b><small>Chip da tela Início</small>${pfPill(s.estado==='conectado'?'conectado':(s.estado==='aguardando_qr'?'aguardando_qr':'iniciando'))}</div></button>`:'';
+    $('pf-grid').innerHTML=principal+d.perfis.map(p=>`<button class="pf-card ${p.id===pfSel?'sel':''}" data-id="${p.id}"><div class="pf-av">${esc((p.nome[0]||'?').toUpperCase())}</div><div class="pf-info"><b>${esc(p.nome)}</b><small>${esc(pfFone(p.numeroConectado||p.telefone))}</small>${pfPill(p.estado)}</div></button>`).join('')
+      +`<button class="pf-card pf-add" onclick="pfNovo()">＋ Criar perfil</button>`;
+    document.querySelectorAll('#pf-grid .pf-card[data-id]').forEach(b=>b.addEventListener('click',()=>pfAbrir(Number(b.dataset.id))));
+    if(pfSel){const p=d.perfis.find(x=>x.id===pfSel);if(p)pfDetalhe(p);else pfVoltar()}
+  }catch(e){$('pf-aviso').textContent=e.message}
+  finally{pfBusy=false}
+}
+function pfPrincipal(){ver(pfPrincipalOk?'conversas':'inicio')}
+
+function pfAbrir(id){
+  pfSel=id;pfChat=null;pfEstadoAnt='';
+  $('pf-det').style.display='';$('pfd-texto').disabled=true;$('pfd-enviar').disabled=true;
+  $('pfd-head').textContent='Selecione uma conversa';$('pfd-msgs').innerHTML='<div class="emptychat">Suas mensagens aparecerão aqui.</div>';$('pfd-list').innerHTML='<div class="emptychat">Carregando…</div>';
+  const p=pfLista.find(x=>x.id===id);if(p)pfDetalhe(p);
+  carregarPerfis();$('pf-det').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function pfVoltar(){pfSel=null;pfChat=null;$('pf-det').style.display='none';document.querySelectorAll('#pf-grid .pf-card.sel').forEach(b=>b.classList.remove('sel'))}
+
+function pfDetalhe(p){
+  const ok=p.estado==='conectado',rodando=!['parado','desconectado','erro'].includes(p.estado);
+  $('pfd-nome').textContent=p.nome;
+  $('pfd-sub').textContent=pfFone(ok&&p.numeroConectado?p.numeroConectado:p.telefone);
+  $('pfd-pill').innerHTML=pfPill(p.estado);
+  $('pfd-b-qr').style.display=ok?'none':'';$('pfd-b-num').style.display=ok?'none':'';$('pfd-b-off').style.display=rodando?'':'none';
+  $('pfd-conn').style.display=ok?'none':'';
+  $('pfd-inbox').style.display=ok?'':'none';
+  if(!ok){
+    const qr=$('pfd-qr'),cd=$('pfd-code');
+    if(p.qr){if(qr.dataset.src!==p.qr){qr.src=p.qr;qr.dataset.src=p.qr}qr.style.display=''}else{qr.style.display='none';qr.dataset.src=''}
+    if(p.codigo){cd.textContent=p.codigo;cd.style.display=''}else cd.style.display='none';
+    const msg={
+      parado:'Este chip está desligado. Escolha acima: gerar QR Code ou conectar por número.',
+      iniciando:'Iniciando o navegador deste chip… aguarde alguns segundos.',
+      aguardando_qr:p.qr?'No celular do chip: WhatsApp → Aparelhos conectados → Conectar um aparelho → escaneie este QR Code.':'Carregando o QR Code… aguarde alguns segundos.',
+      aguardando_codigo:p.codigo?'No celular do chip: WhatsApp → Aparelhos conectados → Conectar um aparelho → “Conectar com número de telefone” → digite o código ao lado.':'Gerando o código…',
+      autenticando:'Conectando… quase lá.',reconectando:'Reconectando…',desconectado:'Este chip foi desconectado. Gere um novo QR Code ou código.',erro:'Não foi possível conectar. Tente novamente.'
+    }[p.estado]||'';
+    $('pfd-msg').textContent=msg;$('pfd-err').textContent=p.erro||'';
+    $('pfd-ctitulo').textContent=p.estado==='aguardando_codigo'?'Conectar por número':'Conectar chip';
+  }
+  if(ok&&pfEstadoAnt!=='conectado')pfConversas();
+  pfEstadoAnt=p.estado;
+}
+async function pfConectar(metodo){try{await api('perfis/'+pfSel+'/conectar',{metodo});carregarPerfis()}catch(e){alert(e.message)}}
+async function pfDesligar(){try{await api('perfis/'+pfSel+'/desligar',{});pfChat=null;pfEstadoAnt='';carregarPerfis()}catch(e){alert(e.message)}}
+async function pfExcluir(){
+  const p=pfLista.find(x=>x.id===pfSel);if(!p)return;
+  if(!confirm('Excluir o perfil "'+p.nome+'"? O login deste chip será apagado e será preciso conectar de novo. Não dá para desfazer.'))return;
+  try{await api('perfis/'+pfSel+'/excluir',{});pfVoltar();carregarPerfis()}catch(e){alert(e.message)}
+}
+
+// ---- conversas do chip selecionado ----
+async function pfConversas(){
+  if(!pfSel)return;
+  const st=$('pfd-cs');
+  try{
+    const d=await api('perfis/'+pfSel+'/conversas');
+    st.textContent=d.conversas.length+' conversas encontradas. Atualização automática a cada 8 segundos.';
+    $('pfd-list').innerHTML=d.conversas.length?d.conversas.map(c=>`<button class="chatitem ${c.id===pfChat?'active':''}" data-chatid="${esc(c.id)}" data-chatname="${esc(c.nome)}"><strong>${esc(c.nome)}${c.naoLidas?` <span class="unread">${c.naoLidas}</span>`:''}</strong><small>${esc(c.ultimaMensagem||c.telefone)}</small></button>`).join(''):'<div class="emptychat">Nenhuma conversa encontrada.</div>';
+    document.querySelectorAll('#pfd-list .chatitem').forEach(b=>b.addEventListener('click',()=>pfAbrirChat(b.dataset.chatid,b.dataset.chatname)));
+    if(pfChat)await pfMensagens();
+  }catch(e){st.textContent=e.message}
+}
+async function pfAbrirChat(id,nome){
+  pfChat=id;$('pfd-head').textContent=nome;$('pfd-texto').disabled=false;$('pfd-enviar').disabled=false;
+  await pfMensagens();
+  document.querySelectorAll('#pfd-list .chatitem').forEach(b=>b.classList.toggle('active',b.dataset.chatid===pfChat));
+}
+async function pfMensagens(){
+  if(!pfChat||!pfSel)return;
+  try{
+    const d=await api('perfis/'+pfSel+'/mensagens?chatId='+encodeURIComponent(pfChat));
+    const el=$('pfd-msgs'),fundo=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+    el.innerHTML=d.mensagens.map(m=>`<div class="bubble ${m.deMim?'out':'in'}">${esc(m.texto)}<time>${horaMsg(m.horario)}</time></div>`).join('')||'<div class="emptychat">Ainda não há mensagens nesta conversa.</div>';
+    if(fundo)el.scrollTop=el.scrollHeight;
+  }catch(e){$('pfd-msgs').innerHTML='<div class="emptychat">'+esc(e.message)+'</div>'}
+}
+async function pfEnviar(){
+  const texto=$('pfd-texto').value.trim();if(!pfChat||!texto)return;
+  $('pfd-enviar').disabled=true;
+  try{await api('perfis/'+pfSel+'/enviar',{chatId:pfChat,texto});$('pfd-texto').value='';await pfMensagens();await pfConversas()}
+  catch(e){alert(e.message)}finally{$('pfd-enviar').disabled=false}
+}
+$('pfd-texto').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();pfEnviar()}});
+setInterval(()=>{if(pfNoView())carregarPerfis()},3000);
+setInterval(()=>{if(pfNoView()&&pfSel&&pfEstadoAnt==='conectado')pfConversas()},8000);
+</script>
+</body></html>

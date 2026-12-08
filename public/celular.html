@@ -1,0 +1,77 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Disparo - celular</title>
+<style>
+body{font-family:"Segoe UI",system-ui,sans-serif;margin:0 auto;max-width:520px;padding:16px;color:#f2f2f2;min-height:100vh;background:radial-gradient(500px 300px at 100% 0,#7a0a1466,transparent),#08080a}
+h2{font-size:26px;margin:4px 0 14px}
+.card{background:linear-gradient(160deg,#1a0b0e,#0c0709);border:1px solid #5c0f17;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 0 18px #e11d2a22}
+.grid{display:flex;justify-content:space-around;text-align:center}.n{font-size:24px;font-weight:700;color:#ff4b4b}
+.nome{font-size:22px;font-weight:700}.tel{color:#a3a3a3;margin:2px 0 10px}
+.msg{background:#0b0b0d;border:1px solid #2c1014;border-radius:10px;padding:10px;white-space:pre-wrap;margin-bottom:12px}
+button,select{width:100%;padding:16px;border:0;border-radius:12px;font:inherit;font-size:18px;margin-top:8px}
+button.verde{background:linear-gradient(#ff3b3b,#a30f1b);color:#fff;font-weight:700;box-shadow:0 4px 18px #e11d2a55}
+button.cinza{background:#150b0d;color:#eee;font-size:15px;padding:12px;border:1px solid #7d0b14}
+button:disabled{opacity:.5}.row{display:flex;gap:8px}
+select{background:#0b0b0d;color:#eee;border:1px solid #2c1014;font-size:15px;padding:12px;margin:0}
+</style><script src="/licenca.js"></script>
+</head><body>
+<h2>📱 Disparo <span style="color:#e11d2a">WhatsApp</span></h2>
+<div class="card grid" id="cont"></div>
+<div class="card"><small>Abrir com</small><select id="como">
+<option value="padrao">WhatsApp (padrão / escolher)</option>
+<option value="whatsapp">WhatsApp normal (Android)</option>
+<option value="business">WhatsApp Business (Android)</option>
+<option value="copiar">Só copiar a mensagem</option></select></div>
+<div class="card" id="c">Carregando…</div>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+let atual=null,aberto=false,espera=0,tm=null,cfg={min:20,max:60};
+try{$('como').value=localStorage.como||'padrao'}catch(e){}
+$('como').onchange=()=>{try{localStorage.como=$('como').value}catch(e){}};
+async function j(p,b){const r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(r.status);return r.json()}
+function link(c){
+  const t=encodeURIComponent(c.texto),n=c.telefone,k=$('como').value;
+  if(k==='whatsapp')return `intent://send?phone=${n}&text=${t}#Intent;scheme=whatsapp;package=com.whatsapp;end`;
+  if(k==='business')return `intent://send?phone=${n}&text=${t}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+  return `https://wa.me/${n}?text=${t}`;
+}
+function copiar(x){const a=document.createElement('textarea');a.value=x;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+async function carregar(){
+  try{
+    const d=await j('proximo');cfg={min:d.min,max:d.max};
+    $('cont').innerHTML=`<div><div class="n">${d.hoje}/${d.limite}</div><small>hoje</small></div><div><div class="n">${d.pendentes}</div><small>na fila</small></div>`;
+    if(d.limiteAtingido){atual=null;$('c').innerHTML='✋ Limite de hoje atingido. Volte amanhã ou ajuste o limite no painel do computador.';return}
+    if(d.vazio){atual=null;$('c').innerHTML='🎉 Fila vazia. Importe mais contatos no painel do computador.';return}
+    atual=d.contato;
+    aberto=localStorage.abertoId==String(atual.id);
+    espera=Math.max(0,Math.ceil(((+localStorage.esperaAte||0)-Date.now())/1000));
+    desenhar();
+  }catch(e){$('c').textContent='Não consegui falar com o computador. Confira se o servidor está ligado e se o celular está na mesma rede Wi-Fi.'}
+}
+function desenhar(){
+  const c=atual;
+  $('c').innerHTML=`<div class="nome">${esc(c.nome||'(sem nome)')}</div><div class="tel">${c.telefone}</div><div class="msg">${esc(c.texto)}</div>`+
+  (!aberto
+   ?`<button id="abrir" class="verde" onclick="abrir()">Abrir no WhatsApp</button><div class="row"><button class="cinza" onclick="marcar('pulado')">Pular</button><button class="cinza" onclick="marcar('semzap')">Sem WhatsApp</button></div>`
+   :`<p>Voltou do WhatsApp? Você enviou a mensagem?</p><button class="verde" onclick="marcar('enviado')">✅ Enviei</button><div class="row"><button class="cinza" onclick="abrir()">Abrir de novo</button><button class="cinza" onclick="marcar('pulado')">Não enviei, pular</button></div>`);
+  if(!aberto&&espera>0)contagem();
+}
+function contagem(){
+  const b=$('abrir');if(!b)return;b.disabled=true;clearInterval(tm);
+  const f=()=>{if(espera<=0){clearInterval(tm);b.disabled=false;b.textContent='Abrir no WhatsApp';return}b.textContent='Aguarde '+espera+'s…';espera--};
+  f();tm=setInterval(f,1000);
+}
+function abrir(){
+  aberto=true;try{localStorage.abertoId=atual.id}catch(e){}
+  if($('como').value==='copiar'){copiar(atual.texto);desenhar();alert('Mensagem copiada. Abra o WhatsApp, procure o número '+atual.telefone+' e cole.');return}
+  desenhar();location.href=link(atual);
+}
+async function marcar(r){
+  try{
+    await j('marcar',{id:atual.id,r});
+    localStorage.removeItem('abertoId');
+    if(r==='enviado')localStorage.esperaAte=Date.now()+(cfg.min+Math.random()*(cfg.max-cfg.min))*1000;
+  }catch(e){alert('Erro ao salvar. Tente de novo.');return}
+  carregar();
+}
+carregar();
+</script></body></html>

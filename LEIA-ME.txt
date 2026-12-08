@@ -1,0 +1,46 @@
+DISPARO WHATSAPP
+
+1) Instale o Node.js 22.5 ou superior em nodejs.org
+2) De dois cliques em instalar.bat (so na primeira vez)
+3) De dois cliques em iniciar.bat. O painel abre em http://localhost:3000
+4) Escaneie o QR Code com o celular: WhatsApp > Aparelhos conectados > Conectar um aparelho
+5) Depois de conectar, abra a opção “Conversas” no menu para ler e responder pelo computador usando a mesma sessão.
+
+Importante:
+- Mantenha a janela preta aberta enquanto usa o sistema.
+- Nao apague o arquivo dados.db (contatos e historico) nem a pasta .wwebjs_auth (login do WhatsApp).
+- A pasta .wwebjs_auth contém o login do seu WhatsApp. Não compartilhe essa pasta nem o computador com pessoas não autorizadas.
+- O iniciar.bat já ativa o WhatsApp Web e a caixa de entrada “Conversas”.
+- Limite sugerido: 10 a 20 envios por dia, intervalo de 20 a 60 segundos.
+
+PERFIS (varios chips):
+- No menu, abra "Perfis" e clique em "Criar perfil". Informe o nome, o numero do chip (com DDD) e escolha:
+  * Gerar QR Code: escaneie com o celular do chip (WhatsApp > Aparelhos conectados > Conectar um aparelho).
+  * Codigo pelo numero: aparece um codigo na tela; no celular do chip use "Conectar com numero de telefone" e digite o codigo.
+- Clique no perfil para ver o QR Code/codigo. Depois de conectado, o perfil mostra as proprias Conversas.
+- Cada perfil abre um navegador proprio (usa memoria). Limite padrao: 10 perfis.
+- O login de cada perfil fica em .wwebjs_auth/session-perfil-N. Ao reiniciar o sistema, perfis ja conectados voltam sozinhos, sem novo QR.
+- Se alguem responder SAIR para qualquer chip, o contato sai da lista de disparo.
+
+
+PERSONALIZACAO DA MENSAGEM:
+- Use {nome} para inserir o nome do contato.
+- Use {cnpj} para inserir o CNPJ importado da planilha.
+- Use {data} para inserir a data atual.
+- Na importacao da planilha, selecione a coluna CNPJ (ou deixe a deteccao automatica identificar o cabecalho).
+
+
+RODIZIO DE CHIPS E CONTINUIDADE:
+- Importe uma única planilha: todos os contatos entram na mesma fila compartilhada.
+- Clique em Iniciar envio. O sistema distribui os próximos contatos em rodízio entre o WhatsApp principal e todos os perfis conectados.
+- A fila evita que o mesmo contato seja atribuído simultaneamente a dois chips. O histórico registra qual chip realizou cada tentativa.
+- Se um chip perder temporariamente a conexão antes de iniciar o próximo envio, os demais chips que continuarem conectados podem atender os próximos contatos.
+- Por segurança, falha de autenticação, logout, sinal de restrição ou resultado incerto de envio pausa o disparo. O sistema não troca de chip para contornar bloqueios ou restrições do WhatsApp. Verifique a conta e a conversa antes de reenfileirar qualquer tentativa.
+- Envie somente para contatos que tenham autorizado receber mensagens, respeite pedidos de SAIR e as políticas do WhatsApp.
+
+ATIVACAO DA LICENCA:
+- Na primeira abertura aparece a tela "Ativacao do sistema". Cole a chave recebida do administrador e clique em "Ativar sistema".
+- Depois de ativado, o sistema nao pede a chave de novo. O selo "Licenca" no canto da tela mostra o tempo restante.
+- Quando a licenca vencer, o acesso e bloqueado e o sistema pede uma nova chave. Seus dados, planilhas, historico e sessoes do WhatsApp nao sao apagados.
+- Para renovar, clique no selo "Licenca" (ou espere a tela de bloqueio) e cole a nova chave.
+- Nao apague a pasta "licenca" nem o arquivo licenca\licenca.dat.
